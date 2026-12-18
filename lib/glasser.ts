@@ -151,6 +151,25 @@ export async function findEmail(opts: {
   return null;
 }
 
+/** enrich: full profile (LinkedIn URL, title, sometimes email) for a named person at a company. */
+export async function enrichPerson(opts: {
+  fullName?: string | null;
+  companyDomain: string;
+  email?: string | null;
+}): Promise<GlasserPerson | null> {
+  const attempts: Json[] = [];
+  if (opts.email) attempts.push({ action: "enrich", email: opts.email, provider: "auto" });
+  if (opts.fullName && opts.fullName.includes(" ")) {
+    attempts.push({ action: "enrich", full_name: opts.fullName, company_domain: opts.companyDomain, provider: "auto" });
+  }
+  for (const body of attempts) {
+    const run = await solution("gtm/people_search", body).catch(() => null);
+    const out = run?.output?.items?.[0] ?? run?.output;
+    if (run?.result_status === "success" && out?.linkedin_url) return out as GlasserPerson;
+  }
+  return null;
+}
+
 /** list_employees (LeadMagic): up to 100 employee profiles with their actual titles at one company. */
 export async function listEmployees(companyDomain: string): Promise<GlasserPerson[]> {
   const run = await solution("gtm/people_search", { action: "list_employees", company_domain: companyDomain, provider: "auto" });

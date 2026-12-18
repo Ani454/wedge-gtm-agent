@@ -1,5 +1,5 @@
 import { analyze, writeEmails } from "./claude";
-import { findEmail, findPeople, listEmployees, lookalikes, searchCompanies, searchReddit, type GlasserPerson, type RedditPost } from "./glasser";
+import { enrichPerson, findEmail, findPeople, listEmployees, lookalikes, searchCompanies, searchReddit, type GlasserPerson, type RedditPost } from "./glasser";
 import { allTemplates, memeUrl } from "./memes";
 import { PRODUCT } from "./product";
 import { generateImages } from "./runware";
@@ -195,6 +195,8 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit):
   // Rank people by how well their real title fits the buying committee.
   const titleScore = (t: string | null) => {
     const x = (t ?? "").toLowerCase();
+    // Assistants and staff "to the CEO" are not buyers.
+    if (/assistant|\bea\b|chief of staff|\bto (the )?(ceo|cto|founder)/.test(x)) return 0;
     if (/\bcto\b|chief technology/.test(x)) return 5;
     if (/head of (engineering|ai|ml|platform|infrastructure)|vp,? (of )?engineering|vice president.*engineering/.test(x)) return 4;
     if (/founder|\bceo\b/.test(x)) return 3;
@@ -255,7 +257,8 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit):
       if (isFull() && email && linkedin) break;
       if (isFull() && email) break;
       const rows = await fetchRows().catch(note(`${src} ${acct.domain}`));
-      const match = rows.find(sameFirst);
+      // Same first name AND a buyer-type title, so we don't attach someone else's name to this role.
+      const match = rows.find((r) => sameFirst(r) && (src === "pdl" || titleScore(r.job_title) > 0));
       if (match) take(match, src);
     }
 
@@ -266,10 +269,21 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit):
       );
       if (hit) take(hit, "find_email");
     }
+    // LinkedIn finder: enrich by email or full name when no source gave a profile URL.
+    if (!linkedin && (email || isFull())) {
+      const hit = await enrichPerson({ fullName: isFull() ? name : null, companyDomain: acct.domain, email }).catch(
+        (e) => (note(`linkedin ${acct.domain}`)(e), null),
+      );
+      if (hit) take(hit, "enrich");
+    }
+    const missing = [!isFull() && "last name", !email && "email", !linkedin && "LinkedIn"].filter(Boolean);
     trace.push(
-      `${acct.domain}: ${name}, ${best.job_title ?? "?"} · via ${via.join(" → ")} · email ${email ? `found (${status ?? "unverified"})` : "not found"}${linkedin ? "" : " · no LinkedIn"}`,
+      `${acct.domain}: ${name}, ${best.job_title ?? "?"} · via ${via.join(" → ")} · ${
+        missing.length ? `skipped, no ${missing.join(" / ")}` : `added (email ${status ?? "unverified"})`
+      }`,
     );
-    if (people.length >= MAX_BUYERS) return;
+    // Like the original: only complete contacts (full name, email, LinkedIn) make the committee.
+    if (missing.length || people.length >= MAX_BUYERS) return;
     const company = best.company_name ?? acct.name ?? acct.domain;
     people.push({
       name: name.replace(/\b\w/g, (c) => c.toUpperCase()), // PDL names are lower case
@@ -277,7 +291,7 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit):
       company,
       domain: acct.domain,
       linkedin,
-      email: email ?? null,
+      email: email!,
       emailVerified: !!email && /valid|verified/i.test(status ?? "") && !catchAll,
     });
     companies.push({ name: company, domain: acct.domain });
@@ -287,7 +301,7 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit):
   kit.buyerLog = [...trace, ...errors.map((e) => `Error · ${e}`)];
   kit.sources.buyers = people.length ? "live" : "error";
   const buyersDetail = people.length
-    ? `${people.length} buyers, ${people.filter((p) => p.email).length} emails`
+    ? `${people.length} buyers, all with email + LinkedIn`
     : `0 buyers (${accounts.length} accounts tried)${errors[0] ? ` · ${errors[0]}` : ""}`;
   emit({ step: "buyers", status: people.length ? "done" : "error", detail: buyersDetail });
   push();
