@@ -177,17 +177,3 @@ export async function searchCompanies(opts: {
   const run = await solutionNoLimitFallback("gtm/company_intelligence", body);
   return ((run.output?.items ?? []) as LookalikeCompany[]).filter((c) => c?.domain);
 }
-
-export interface CompanyProfile {
-  name: string | null;
-  description: string | null;
-  industry: string | null;
-  employees: number | null;
-}
-
-export async function enrichCompany(domain: string): Promise<CompanyProfile | null> {
-  const run = await solution("gtm/company_intelligence", { action: "enrich", domain, provider: "auto" });
-  if (run.result_status !== "success" || !run.output) return null;
-  const o = run.output;
-  return { name: o.name ?? null, description: o.description ?? null, industry: o.industry ?? null, employees: o.employees ?? null };
-}

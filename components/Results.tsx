@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Kit, Meme } from "@/lib/types";
-import { ClaudeMark, GlasserMark, ProductMark, RunwareMark } from "./Marks";
+import { ClaudeMark, GlasserMark, RunwareMark } from "./Marks";
 
 const Ext = () => <span className="ext">↗</span>;
 
@@ -68,7 +68,7 @@ export default function Results({
           </p>
           <p className="formula">Score = 50% volume + 30% negativity + 20% recency ⓘ</p>
           <div className="researched">
-            Researched for <ProductMark small domain={kit.productDomain} name={kit.forProduct} /> <b>{kit.forProduct}</b> · source: Reddit via <GlasserMark small /> <b>Glasser</b>
+            Researched for <RunwareMark small /> <b>{kit.forProduct}</b> · source: Reddit via <GlasserMark small /> <b>Glasser</b>
           </div>
 
           <div className="panel bars">
@@ -217,7 +217,7 @@ export default function Results({
             {kit.creatives.map((c) => (
               <div className="ad" key={c.angle}>
                 <div className="head">
-                  <ProductMark large domain={kit.productDomain} name={kit.forProduct} />
+                  <RunwareMark />
                   <div><b>{kit.forProduct}</b><small>Promoted</small></div>
                 </div>
                 <div className="copy">{c.line}</div>

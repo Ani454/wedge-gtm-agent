@@ -1,9 +1,9 @@
 import { analyze, writeEmails } from "./claude";
 import { findEmail, findPeople, listEmployees, lookalikes, searchCompanies, searchReddit, type GlasserPerson, type RedditPost } from "./glasser";
 import { allTemplates, memeUrl } from "./memes";
-import { RUNWARE, resolveProduct } from "./product";
+import { PRODUCT } from "./product";
 import { generateImages } from "./runware";
-import type { Company, Creative, FeedItem, Kit, Meme, Person, ProductProfile, StepId, StepStatus, Theme } from "./types";
+import type { Company, Creative, FeedItem, Kit, Meme, Person, StepId, StepStatus, Theme } from "./types";
 
 type Emit = (e: { step: StepId; status: StepStatus; detail?: string } | { kit: Kit }) => void;
 
@@ -64,25 +64,15 @@ async function pool<T, R>(items: T[], size: number, fn: (t: T) => Promise<R>): P
 }
 
 /** resume: a saved kit; reuses its signals, pains, ICP and ads, and re-runs only buyers + meme emails. */
-export interface ProductInput {
-  domain?: string;
-  notes?: string;
-  customers?: string[];
-}
-
-export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, productInput?: ProductInput): Promise<Kit> {
+export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit): Promise<Kit> {
   const competitor = normalizeDomain(rawCompetitor);
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(competitor)) throw new Error("Enter a domain like fal.ai");
-
-  const PRODUCT: ProductProfile = resume?.productInfo ?? (resume ? RUNWARE : await resolveProduct(productInput ?? {}));
-  if (PRODUCT.domain === competitor) throw new Error("The competitor and your product can't be the same domain");
 
   const kit: Kit = {
     competitor,
     product: PRODUCT.oneLiner,
     forProduct: PRODUCT.name,
     productDomain: PRODUCT.domain,
-    productInfo: PRODUCT,
     posts: 0,
     feed: [],
     themes: [],
@@ -99,7 +89,6 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, 
   let themes: Theme[];
   const reuse = !!(resume?.themes?.length && resume.icp);
   if (reuse && resume) {
-    kit.product = resume.product || kit.product;
     kit.posts = resume.posts;
     kit.feed = resume.feed;
     kit.themes = themes = resume.themes;
@@ -134,7 +123,6 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, 
     /* 02 · ICP + scored pains (Claude) */
     emit({ step: "icp", status: "running" });
     const analysis = await analyze(
-      PRODUCT,
       competitor,
       posts.map((p) => ({ title: p.title, text: p.text ?? "", subreddit: subredditOf(p.url), date: day(p.published_at) })),
     );
@@ -164,7 +152,6 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, 
     if (!themes.length) throw new Error("No verifiable complaints found. Every email must cite a real complaint.");
     kit.themes = themes;
     kit.icp = analysis.icp;
-    if (analysis.productOneLiner) kit.product = `${PRODUCT.name}: ${analysis.productOneLiner}`;
     const names = new Set(themes.map((t) => t.name));
     kit.angles = analysis.angles.filter((a) => names.has(a.theme)).slice(0, 3);
     kit.sources.icp = "live";
@@ -193,7 +180,7 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, 
     counts.set(d, { domain: d, name: prev?.name ?? name, n: (prev?.n ?? 0) + weight });
   };
   // Lookalikes of the published customers, plus companies Claude named as ICP fits.
-  const lookalikeLists = await Promise.all(PRODUCT.customers.map((d: string) => lookalikes(d).catch(note(`lookalikes ${d}`))));
+  const lookalikeLists = await Promise.all(PRODUCT.customers.map((d) => lookalikes(d).catch(note(`lookalikes ${d}`))));
   for (const c of lookalikeLists.flat()) add(c.domain, c.name, 1);
   for (const d of kit.icp?.exampleAccounts ?? []) add(d, null, 0.5);
   if (counts.size < MAX_ACCOUNTS_TRIED && kit.icp) {
@@ -316,7 +303,6 @@ export async function runWedge(rawCompetitor: string, emit: Emit, resume?: Kit, 
     }
     const templates = allTemplates();
     const out = await writeEmails(
-      PRODUCT,
       people.map((p) => ({ name: p.name, title: p.title, company: p.company })),
       themes.map((t) => ({ name: t.name, description: t.description, quotes: t.quotes.map((q) => q.text) })),
       templates,

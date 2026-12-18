@@ -23,7 +23,7 @@ export default function Archives() {
       <div className="runs">
         {runs?.map((r, i) => (
           <Link className="runcard" key={r.at} href={`/wedge?run=${i}`}>
-            <b>{r.kit.competitor}</b> <span style={{ color: "var(--faint)" }}>→ for {r.kit.forProduct}</span>
+            <b>{r.kit.competitor}</b>
             <small>{new Date(r.at).toLocaleString()}</small>
             <div>
               {r.kit.posts} posts · {r.kit.themes.length} pains · {r.kit.people.length} buyers · {r.kit.memes.length} memes · {r.kit.creatives.length} ads

@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { PRODUCT } from "./product";
 import type { MemeTemplate } from "./memes";
-import type { ProductProfile } from "./types";
 
 const client = new Anthropic();
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
@@ -32,7 +32,6 @@ async function ask<T extends z.ZodType>(schema: T, system: string, user: string)
 /* ---------- Step 2: pains + ICP + ad angles ---------- */
 
 const AnalysisSchema = z.object({
-  productOneLiner: z.string().describe("One line, max 12 words: what the product being sold does, from its description"),
   themes: z.array(
     z.object({
       name: z.string().describe("Short pain name, 2-5 words, sentence case, e.g. 'Premium pricing'"),
@@ -72,21 +71,19 @@ const AnalysisSchema = z.object({
 export type Analysis = z.infer<typeof AnalysisSchema>;
 
 export async function analyze(
-  product: ProductProfile,
   competitor: string,
   posts: { title: string; text: string; subreddit: string; date: string }[],
 ): Promise<Analysis> {
-  const customers = product.customerNames.length ? product.customerNames : product.customers;
-  const system = `You are a competitive-intelligence analyst and B2B copywriter for ${product.name} (${product.domain}).
-${product.description}
-${customers.length ? `Known customers: ${customers.join(", ")}.` : "No customer list is known: infer the ideal customers from what the product does and from who complains about the competitor."}
+  const system = `You are a competitive-intelligence analyst and B2B copywriter for ${PRODUCT.name}.
+${PRODUCT.description}
+Published customers: ${PRODUCT.customerNames.join(", ")}.
 
 Rules:
 - Ignore noise: job posts, launch announcements, unrelated threads that only mention the competitor in passing, and posts about other products with similar names.
-- Group real complaints about the competitor into 3-6 pain themes. Only pains ${product.name} can credibly answer.
+- Group real complaints about the competitor into 3-6 pain themes. Only pains ${PRODUCT.name} can credibly answer.
 - Every quote must be copied character for character from the post title or text (a short exact substring, max ~25 words). Never paraphrase quotes. 1-3 quotes per theme.
 - Never identify Reddit authors.
-- ICP: companies most likely to buy ${product.name}${customers.length ? " (similar to its known customers)" : ""}, and the buyers who own the pain.
+- ICP: companies that look like ${PRODUCT.name}'s published customers, buyers who own the pain.
 - Write exactly 3 ad angles, one per top pain. Ads must never name the competitor.`;
 
   const list = posts
@@ -107,21 +104,19 @@ const EmailsSchema = z.object({
       format: z.string().describe("Human name of the meme format"),
       lines: z.array(z.string()).describe("Meme text lines, one per template line, short and punchy"),
       subject: z.string().describe("Email subject: '<First name>, ...', max 8 words, plays on the meme"),
-      body: z.string().describe("3 sentences max. Starts '<First name>, made you this because ...'. Ends with a soft ask and the sign-off line given in the instructions"),
+      body: z.string().describe("3 sentences max. Starts '<First name>, made you this because ...'. Ends with a soft ask and '– " + PRODUCT.signature + "'"),
     }),
   ),
 });
 export type Emails = z.infer<typeof EmailsSchema>;
 
 export async function writeEmails(
-  product: ProductProfile,
   people: { name: string; title: string; company: string }[],
   themes: { name: string; description: string; quotes: string[] }[],
   templates: MemeTemplate[],
 ): Promise<Emails> {
-  const system = `You write short, funny, meme-based cold emails for ${product.name} (${product.domain}).
-${product.description}
-Sign every email off with: "– ${product.signature}".
+  const system = `You write short, funny, meme-based cold emails for ${PRODUCT.name}.
+${PRODUCT.description}
 
 Rules:
 - One email per person. Spread different pains and different meme templates across people.

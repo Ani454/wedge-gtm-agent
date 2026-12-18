@@ -204,12 +204,3 @@ footer.fine-print { border-top: 1px solid var(--line); margin-top: 80px; padding
 .buyerlog { margin-top: 16px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; font-size: 14px; color: var(--muted); }
 .buyerlog summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 .buyerlog ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.6; font-family: var(--mono); font-size: 12.5px; }
-
-.mark.product { background: var(--ink); color: #fff; border-radius: 6px; }
-.sellrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 14px; }
-.sellrow .wide { grid-column: 1 / -1; }
-.sellrow label { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-.sellrow label small { color: var(--faint); font-weight: 400; }
-.sellrow input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; background: #fcfaf8; outline: none; }
-.sellrow input:focus { border-color: var(--accent); background: #fff; }
-@media (max-width: 900px) { .sellrow { grid-template-columns: 1fr; } }

@@ -84,17 +84,6 @@ export interface Creative {
   imageUrl: string | null;
 }
 
-export interface ProductProfile {
-  name: string;
-  domain: string;
-  oneLiner: string;
-  description: string;
-  customers: string[]; // known customer domains (lookalike seeds); may be empty
-  customerNames: string[];
-  seedAccounts: string[]; // last-resort buyer accounts; may be empty
-  signature: string;
-}
-
 export interface Kit {
   competitor: string;
   product: string;
@@ -112,7 +101,6 @@ export interface Kit {
   sources: Record<StepId, "live" | "skipped" | "error">;
   demo?: boolean;
   buyerLog?: string[];
-  productInfo?: ProductProfile;
 }
 
 export type StreamEvent =

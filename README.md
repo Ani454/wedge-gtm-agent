@@ -1,10 +1,10 @@
 # wedge.
 
-**An AI go-to-market agent.** Enter a competitor's domain and the product you sell. Wedge reads what the competitor's users complain about on Reddit and turns it into a ready-to-send campaign: scored pain themes, an ICP, real buyers with verified work emails, meme cold emails and ad images.
+**An AI go-to-market agent.** Enter a competitor's domain (try `fal.ai`). Wedge reads what the competitor's users complain about on Reddit and turns it into a ready-to-send campaign for [Runware](https://runware.ai): scored pain themes, an ICP, real buyers with verified work emails, meme cold emails and ad images.
 
 **Live:** https://wedge-mu.vercel.app/wedge
 
-Built at the **Ship an Agent hackathon**, then rebuilt and extended: any product (not only the original demo seller), re-running buyers and memes from a saved run, and a buyer search log that shows how each contact was found.
+Built at the **Ship an Agent hackathon**, then rebuilt and extended with re-running buyers and memes from a saved run, and a buyer search log that shows how each contact was found. A version that sells any product (not only Runware) is on the [`multi-product`](https://github.com/Ani454/wedge-gtm-agent/tree/multi-product) branch.
 
 ## What you get
 
@@ -18,7 +18,7 @@ Built at the **Ship an Agent hackathon**, then rebuilt and extended: any product
 competitor domain
   → 01 Signals   Glasser   Reddit search (2 queries)
   → 02 ICP       Claude    noise filter, pain themes + scores, ICP, ad angles; every quote checked word for word
-  → 03 Buyers    Glasser   accounts (lookalikes of your customers + Claude's picks) → role finder → email finder
+  → 03 Buyers    Glasser   accounts (lookalikes of Runware's customers + Claude's picks) → role finder → email finder
   → 04 Emails    Claude    one meme email per buyer, rendered with memegen.link (Office / Drake templates)
   → 05 Ads       Runware   ad images (runware:100@1, 1280×640), one batched call
 ```
@@ -58,7 +58,7 @@ A full run takes about 1–3 minutes. The API route sets `maxDuration = 300`, wh
 
 ## Where things are
 
-- `lib/product.ts`: builds the profile of the product being sold from its domain (Runware is the default)
+- `lib/product.ts`: the product being sold (Runware), its pitch and published customers
 - `lib/glasser.ts`: Glasser Solutions API (`social_research`, `people_search`, `company_intelligence`)
 - `lib/claude.ts`: the two Claude calls with Zod structured output
 - `lib/memes.ts`: meme templates + memegen.link URL builder

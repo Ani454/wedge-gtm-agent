@@ -21,24 +21,11 @@ function summarize(kit: Kit): Steps {
 
 export default function WedgePage() {
   const [domain, setDomain] = useState("");
-  const [product, setProduct] = useState("");
-  const [productNotes, setProductNotes] = useState("");
-  const [customers, setCustomers] = useState("");
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<Steps | null>(null);
   const [kit, setKit] = useState<Kit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-
-  // Remember the product you sell between visits.
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("wedge-product") ?? "{}");
-      setProduct(saved.product ?? "");
-      setProductNotes(saved.productNotes ?? "");
-      setCustomers(saved.customers ?? "");
-    } catch {}
-  }, []);
 
   // Open an archived run: /wedge?run=<index>
   useEffect(() => {
@@ -56,7 +43,6 @@ export default function WedgePage() {
     const competitor = target.trim();
     if (!competitor || running) return;
     setDomain(competitor);
-    if (!resume) localStorage.setItem("wedge-product", JSON.stringify({ product, productNotes, customers }));
     setRunning(true);
     setError(null);
     setKit(resume ? { ...resume, people: [], companies: [], memes: [], buyerLog: [] } : null);
@@ -68,7 +54,7 @@ export default function WedgePage() {
       const res = await fetch("/api/wedge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ competitor, resume, product, productNotes, customers }),
+        body: JSON.stringify({ competitor, resume }),
       });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`);
       const reader = res.body.getReader();
@@ -125,20 +111,6 @@ export default function WedgePage() {
             <button className="runbtn" disabled={running || !domain.trim()}>
               {running ? "Running…" : "Run →"}
             </button>
-          </div>
-          <div className="sellrow">
-            <div>
-              <label htmlFor="product">Your product <small>(the one you&apos;re selling)</small></label>
-              <input id="product" placeholder="runware.ai (default)" value={product} onChange={(e) => setProduct(e.target.value)} autoComplete="off" spellCheck={false} />
-            </div>
-            <div>
-              <label htmlFor="customers">Known customers <small>(optional, domains)</small></label>
-              <input id="customers" placeholder="e.g. acme.com, globex.io" value={customers} onChange={(e) => setCustomers(e.target.value)} autoComplete="off" spellCheck={false} />
-            </div>
-            <div className="wide">
-              <label htmlFor="notes">What it does <small>(optional, helps Claude)</small></label>
-              <input id="notes" placeholder="One line: what you sell and who buys it" value={productNotes} onChange={(e) => setProductNotes(e.target.value)} />
-            </div>
           </div>
           <div className="tries">
             Try

@@ -25,13 +25,3 @@ export function ClaudeMark({ small }: { small?: boolean }) {
     </span>
   );
 }
-
-/** Mark for the product being sold: Runware's badge, or the product's initial. */
-export function ProductMark({ domain, name, small, large }: { domain: string; name: string; small?: boolean; large?: boolean }) {
-  if (domain === "runware.ai") return <RunwareMark small={small} />;
-  return (
-    <span className={`mark product${small ? " sm" : ""}`} style={large ? { width: 36, height: 36, fontSize: 18, borderRadius: 8 } : undefined} aria-hidden>
-      {name.charAt(0).toUpperCase()}
-    </span>
-  );
-}

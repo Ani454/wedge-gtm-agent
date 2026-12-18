@@ -35,18 +35,7 @@ export const maxDuration = 300; // seconds; the full run takes ~1-3 minutes
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const { competitor, resume, product, productNotes, customers } = (await req.json().catch(() => ({}))) as {
-    competitor?: string;
-    resume?: Kit;
-    product?: string;
-    productNotes?: string;
-    customers?: string;
-  };
-  const productInput = {
-    domain: product,
-    notes: productNotes,
-    customers: (customers ?? "").split(/[\s,]+/).filter(Boolean),
-  };
+  const { competitor, resume } = (await req.json().catch(() => ({}))) as { competitor?: string; resume?: Kit };
   if (!competitor) return Response.json({ error: "competitor is required" }, { status: 400 });
 
   const encoder = new TextEncoder();
@@ -56,8 +45,8 @@ export async function POST(req: Request) {
       let current: StepId | null = null;
       try {
         if (demoMode()) {
-          if (normalizeDomain(competitor) !== "fal.ai" || (product && normalizeDomain(product) !== "runware.ai")) {
-            throw new Error("Demo mode: only fal.ai (selling Runware) works until ANTHROPIC_API_KEY, GLASSER_API_KEY and RUNWARE_API_KEY are set.");
+          if (normalizeDomain(competitor) !== "fal.ai") {
+            throw new Error("Demo mode: only fal.ai works until ANTHROPIC_API_KEY, GLASSER_API_KEY and RUNWARE_API_KEY are set.");
           }
           await replayGolden(send);
           return;
@@ -68,7 +57,7 @@ export async function POST(req: Request) {
             if (e.status === "running") current = e.step;
             send({ type: "step", ...e });
           }
-        }, resume?.demo ? undefined : resume, productInput);
+        }, resume?.demo ? undefined : resume);
         send({ type: "kit", kit });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
