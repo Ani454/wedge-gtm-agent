@@ -11,7 +11,7 @@ export interface MemeTemplate {
 
 export const BUILTIN_TEMPLATES: MemeTemplate[] = [
   { id: "drake", name: "Drakeposting", lines: 2, hint: "line 1: the thing Drake rejects (competitor pain), line 2: the thing he approves (our fix)" },
-  { id: "same", name: "They're the same picture (The Office, Pam)", lines: 3, hint: "line 1: left picture label, line 2: right picture label, line 3: caption, usually \"They're the same picture\"" },
+  { id: "same", name: "They're the same picture (The Office, Pam)", lines: 3, hint: "line 1: left picture label, line 2: right picture label, line 3: who is looking, max 3 words (the image already says \"They're the same picture\")" },
   { id: "michael-scott", name: "Michael Scott: No, God, no (The Office)", lines: 2, hint: "line 1: the painful situation, line 2: \"No, God, no\" style reaction" },
   { id: "dwight", name: "Dwight Schrute: False. (The Office)", lines: 2, hint: "line 1: a wrong belief, line 2: \"False.\" plus the correction" },
   { id: "jim", name: "Jim Halpert pointing to whiteboard (The Office)", lines: 2, hint: "line 1 and 2: a two-part 'lesson' Jim writes on the whiteboard" },
@@ -70,7 +70,7 @@ export function memeUrl(templateId: string, lines: string[]): string {
   const padded = Array.from({ length: tpl.lines }, (_, i) => lines[i] ?? "");
   const path = padded.map(encodeLine).join("/");
   if (tpl.background) {
-    return `https://api.memegen.link/images/custom/${path}.webp?background=${encodeURIComponent(tpl.background)}`;
+    return `https://api.memegen.link/images/custom/${path}.png?background=${encodeURIComponent(tpl.background)}`;
   }
-  return `https://api.memegen.link/images/${tpl.id}/${path}.webp`;
+  return `https://api.memegen.link/images/${tpl.id}/${path}.png`;
 }

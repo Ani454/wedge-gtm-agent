@@ -5,9 +5,9 @@ import type { Kit, StepId, StreamEvent } from "@/lib/types";
 const REQUIRED_KEYS = ["ANTHROPIC_API_KEY", "GLASSER_API_KEY", "RUNWARE_API_KEY"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Demo mode: when keys are missing (or DEMO_MODE=true), replay a saved fal.ai run step by step. */
-function demoMode() {
-  return process.env.DEMO_MODE === "true" || REQUIRED_KEYS.some((k) => !process.env[k]);
+/** Live runs (Glasser, Claude, Runware) are opt-in. Otherwise only the saved fal.ai run is served, at no API cost. */
+function liveMode() {
+  return process.env.NEXT_PUBLIC_LIVE_MODE === "true" && REQUIRED_KEYS.every((k) => process.env[k]);
 }
 
 async function replayGolden(send: (e: StreamEvent) => void) {
@@ -44,13 +44,13 @@ export async function POST(req: Request) {
       const send = (e: StreamEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
       let current: StepId | null = null;
       try {
-        if (demoMode()) {
-          if (normalizeDomain(competitor) !== "fal.ai") {
-            throw new Error("Demo mode: only fal.ai works until ANTHROPIC_API_KEY, GLASSER_API_KEY and RUNWARE_API_KEY are set.");
-          }
+        // fal.ai is the golden case: always the same saved run (unless a live buyers-only re-run is asked for).
+        const isGolden = ["fal.ai", "fal"].includes(normalizeDomain(competitor));
+        if (isGolden && !(liveMode() && resume && !resume.demo)) {
           await replayGolden(send);
           return;
         }
+        if (!liveMode()) throw new Error("This demo is set up for fal.ai. Enter fal.ai to see how Wedge works.");
         const kit = await runWedge(competitor, (e) => {
           if ("kit" in e) send({ type: "kit", kit: e.kit });
           else {

@@ -2,7 +2,7 @@
 
 **An AI go-to-market agent.** Enter a competitor's domain (try `fal.ai`). Wedge reads what the competitor's users complain about on Reddit and turns it into a ready-to-send campaign for [Runware](https://runware.ai): scored pain themes, an ICP, real buyers with verified work emails, meme cold emails and ad images.
 
-**Live:** https://wedge-mu.vercel.app/wedge
+**Demo:** https://wedge-mu.vercel.app/wedge. Run `fal.ai` to see how it works: it replays a saved run on real fal.ai data, with no API calls. Live runs on any competitor need your own keys and `NEXT_PUBLIC_LIVE_MODE=true`.
 
 Built at the **Ship an Agent hackathon**, then rebuilt and extended with re-running buyers and memes from a saved run, and a buyer search log that shows how each contact was found. A version that sells any product (not only Runware) is on the [`multi-product`](https://github.com/Ani454/wedge-gtm-agent/tree/multi-product) branch.
 
@@ -40,6 +40,7 @@ npm run dev                  # http://localhost:3000/wedge
 | `ANTHROPIC_API_KEY` | yes | Claude (Sonnet 5.5 `claude-sonnet-5-5` at `low` effort by default; override with `CLAUDE_MODEL` / `CLAUDE_EFFORT`) |
 | `GLASSER_API_KEY` | yes | https://app.glasser.ai/keys |
 | `RUNWARE_API_KEY` | yes | Runware dashboard |
+| `NEXT_PUBLIC_LIVE_MODE` | no | Off by default: only the saved fal.ai run is served. `true` (plus the three keys) runs any competitor live. Redeploy after changing it. |
 | `MASK_EMAILS` | no | `true` (default) shows `d***@krea.ai`; `false` shows full addresses and enables "Open in mail app" |
 | `MEME_CUSTOM_TEMPLATES` | no | Extra meme templates on your own image URLs, e.g. the "I declare bankruptcy" still. See `.env.example`. |
 

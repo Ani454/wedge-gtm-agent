@@ -513,7 +513,7 @@
     "When the video inference invoice lands",
     "I declare bankruptcy"
    ],
-   "imageUrl": "https://api.memegen.link/images/michael-scott/When_the_video_inference_invoice_lands/I_declare_bankruptcy.webp",
+   "imageUrl": "/golden/meme-0.png",
    "subject": "Diego, no need to declare bankruptcy",
    "body": "Diego, made you this because builders keep telling us video generation cost is what squeezes their margins. Runware runs the same image and video models for less, through one API. Worth comparing last month's bill against ours?\n\n– the Runware team"
   },
@@ -530,7 +530,7 @@
     "Video model on Runware",
     "They're the same picture."
    ],
-   "imageUrl": "https://api.memegen.link/images/same/Image_model_on_Runware/Video_model_on_Runware/They%27re_the_same_picture..webp",
+   "imageUrl": "/golden/meme-1.png",
    "subject": "Mohammad, it's the same request",
    "body": "Mohammad, made you this because a lot of teams tell us every new model means new glue code. Runware gives you one request shape across image and video models, so a model swap is one line. Open to a 15 minute look?\n\n– the Runware team"
   },
@@ -546,7 +546,7 @@
     "Your model host at 2am on launch day:",
     "Okay, it's happening. Everybody stay calm."
    ],
-   "imageUrl": "https://api.memegen.link/images/michael-scott/Your_model_host_at_2am_on_launch_day%3A/Okay%2C_it%27s_happening._Everybody_stay_calm..webp",
+   "imageUrl": "/golden/meme-2.png",
    "subject": "Chenlin, fewer 2am launch pages",
    "body": "Chenlin, made you this because builders keep telling us outages on their model host land on their own users first. Runware is built for fast, steady inference at scale. Worth a look before your next launch?\n\n– the Runware team"
   },
@@ -562,7 +562,7 @@
     "Appealing a blocked avatar render",
     "Renders that just work"
    ],
-   "imageUrl": "https://api.memegen.link/images/drake/Appealing_a_blocked_avatar_render/Renders_that_just_work.webp",
+   "imageUrl": "/golden/meme-3.png",
    "subject": "Jon, fewer blocked renders",
    "body": "Jon, made you this because video teams keep telling us legitimate character renders get blocked with no way to appeal. We would love to show you how Runware handles it. Open to a short call?\n\n– the Runware team"
   }
@@ -573,21 +573,21 @@
    "headline": "Same models. Smaller bill.",
    "line": "Run the image and video models you already use, at a fraction of the cost.",
    "cta": "Compare prices",
-   "imageUrl": "https://profound-hackathon.vercel.app/golden/ad-0.webp"
+   "imageUrl": "/golden/ad-0.webp"
   },
   {
    "angle": "Surprise billing rules",
    "headline": "No fine print on your credits",
    "line": "Pricing you can read in one line, and no surprises at renewal.",
    "cta": "See pricing",
-   "imageUrl": "https://profound-hackathon.vercel.app/golden/ad-1.webp"
+   "imageUrl": "/golden/ad-1.webp"
   },
   {
    "angle": "A different API per model",
    "headline": "One request shape. Every model.",
    "line": "Swap image and video models without rewriting your integration.",
    "cta": "Read the docs",
-   "imageUrl": "https://profound-hackathon.vercel.app/golden/ad-2.webp"
+   "imageUrl": "/golden/ad-2.webp"
   }
  ],
  "sources": {

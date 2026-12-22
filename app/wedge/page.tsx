@@ -7,6 +7,7 @@ import { loadRuns, saveRun } from "@/lib/archive";
 import type { Kit, StreamEvent } from "@/lib/types";
 
 type Steps = Record<string, { status: string; detail?: string }>;
+const LIVE = process.env.NEXT_PUBLIC_LIVE_MODE === "true";
 const DONE: Steps = Object.fromEntries(["signals", "icp", "buyers", "emails", "ads"].map((s) => [s, { status: "done" }]));
 
 function summarize(kit: Kit): Steps {
@@ -20,7 +21,7 @@ function summarize(kit: Kit): Steps {
 }
 
 export default function WedgePage() {
-  const [domain, setDomain] = useState("");
+  const [domain, setDomain] = useState(LIVE ? "" : "fal.ai");
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<Steps | null>(null);
   const [kit, setKit] = useState<Kit | null>(null);
@@ -114,11 +115,12 @@ export default function WedgePage() {
           </div>
           <div className="tries">
             Try
-            {["fal.ai", "replicate.com"].map((d) => (
+            {(LIVE ? ["fal.ai", "replicate.com"] : ["fal.ai"]).map((d) => (
               <button type="button" key={d} className="chip" onClick={() => setDomain(d)}>
                 {d}
               </button>
             ))}
+            {!LIVE && <span>Demo: replays a saved run on real fal.ai data.</span>}
           </div>
         </form>
         <div className="flow">
@@ -145,7 +147,7 @@ export default function WedgePage() {
             kit={kit}
             running={running}
             onRerun={running ? undefined : () => run(kit.competitor)}
-            onRerunBuyers={running || kit.demo || !kit.icp ? undefined : () => run(kit.competitor, kit)}
+            onRerunBuyers={!LIVE || running || kit.demo || !kit.icp ? undefined : () => run(kit.competitor, kit)}
           />
         )}
         <footer className="fine-print">Reddit authors are never identified. Ads never name the competitor. Quotes link to their source.</footer>

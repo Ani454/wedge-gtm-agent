@@ -30,7 +30,7 @@ export default function Results({
         </button>
       )}
       {kit.demo && (
-        <div className="demo-note">Demo data: a saved fal.ai run. Add your API keys to run any competitor live.</div>
+        <div className="demo-note">You’re viewing a saved run on real fal.ai data, replayed step by step.</div>
       )}
       {kit.feed.length > 0 && (
         <div className="panel">
@@ -62,7 +62,7 @@ export default function Results({
               <>
                 <br />
                 <br />
-                <a href="#" onClick={(e) => { e.preventDefault(); onRerun(); }}>re-run everything (new Reddit search + ICP, uses more Claude)</a>
+                <a href="#" onClick={(e) => { e.preventDefault(); onRerun(); }}>{kit.demo ? "replay" : "re-run everything (new Reddit search + ICP, uses more Claude)"}</a>
               </>
             )}
           </p>
@@ -248,7 +248,7 @@ function EmailModal({ meme, onClose }: { meme: Meme; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const masked = !meme.email || meme.email.includes("***");
   const copy = async () => {
-    await navigator.clipboard.writeText(`Subject: ${meme.subject}\n\n${meme.body}\n\n${meme.imageUrl}`);
+    await navigator.clipboard.writeText(`Subject: ${meme.subject}\n\n${meme.body}\n\n${absoluteUrl(meme.imageUrl)}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -269,7 +269,7 @@ function EmailModal({ meme, onClose }: { meme: Meme; onClose: () => void }) {
           {!masked && (
             <a
               className="btn primary"
-              href={`mailto:${meme.email}?subject=${encodeURIComponent(meme.subject)}&body=${encodeURIComponent(`${meme.body}\n\n${meme.imageUrl}`)}`}
+              href={`mailto:${meme.email}?subject=${encodeURIComponent(meme.subject)}&body=${encodeURIComponent(`${meme.body}\n\n${absoluteUrl(meme.imageUrl)}`)}`}
             >
               Open in mail app
             </a>
@@ -307,4 +307,9 @@ export function StepCards({ steps }: { steps: Record<string, { status: string; d
       })}
     </div>
   );
+}
+
+/** Saved-run images are served from this site; emails need the full address. */
+function absoluteUrl(url: string) {
+  return typeof window === "undefined" ? url : new URL(url, window.location.origin).href;
 }
